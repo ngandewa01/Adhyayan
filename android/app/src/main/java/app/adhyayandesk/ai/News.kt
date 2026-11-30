@@ -3,6 +3,7 @@ package app.adhyayandesk.ai
 import android.content.Context
 import androidx.work.*
 import app.adhyayandesk.AppSettings
+import app.adhyayandesk.notify.Reminders
 import app.adhyayandesk.students.today
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -228,7 +229,7 @@ MR: the same in simple Marathi
                 if (it > 0) "$it new item${if (it == 1) "" else "s"} ✓" else if (only == CA) "No new points found ✓" else "No new ${AppSettings.exam} announcement right now ✓"
             }, { it.message ?: "Could not check" })
             _status.value = msg; _busy.value = false
-            if (!pageOpen) app.adhyayandesk.notify.Reminders.notify(app, msg, id = 8,
+            if (!pageOpen) Reminders.notify(app, msg, id = 8,
                 title = if (only == CA) "Current affairs" else "${AppSettings.exam} News")
         }
     }
@@ -255,7 +256,7 @@ MR: the same in simple Marathi
             AppSettings.newsLast = now
             if (fresh.isNotEmpty()) {
                 save(fresh + _items.value); added += fresh.size
-                if (AppSettings.newsNotify) app.adhyayandesk.notify.Reminders.notify(ctx,
+                if (AppSettings.newsNotify) Reminders.notify(ctx,
                     fresh.joinToString("\n") { "• ${it.type}: ${it.title}" }, id = 7, title = "${AppSettings.exam} News · ${fresh.size} new")
             }
         }

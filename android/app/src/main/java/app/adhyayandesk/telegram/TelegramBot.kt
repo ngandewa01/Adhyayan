@@ -6,6 +6,10 @@ import app.adhyayandesk.data.AppDb
 import app.adhyayandesk.students.asDate
 import app.adhyayandesk.students.rupees
 import app.adhyayandesk.students.studentsWithFeesNow
+import app.adhyayandesk.students.today
+import app.adhyayandesk.ui.Contact
+import app.adhyayandesk.ui.ReceiptData
+import app.adhyayandesk.ui.receiptPdf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -299,7 +303,7 @@ object TelegramBot {
         android.app.AlertDialog.Builder(ctx)
             .setTitle("Not sent on Telegram")
             .setMessage(fail.words)
-            .setPositiveButton("Send on WhatsApp instead") { _, _ -> app.adhyayandesk.ui.Contact.whatsapp(ctx, mobile, invite(key)) }
+            .setPositiveButton("Send on WhatsApp instead") { _, _ -> Contact.whatsapp(ctx, mobile, invite(key)) }
             .setNegativeButton("Cancel", null)
             .show()
     }
@@ -323,7 +327,7 @@ object TelegramBot {
             val text = receiptText(no, st.name, amount, mode, st.course + if (st.batch.isNotBlank()) " · ${st.batch}" else "",
                 pos.totalFee, pos.paid, pos.nextDue, pos.nextDueAmount)
             val pdf = runCatching {
-                app.adhyayandesk.ui.receiptPdf(ctx, app.adhyayandesk.ui.ReceiptData(no, app.adhyayandesk.students.today(), "FEE RECEIPT", st.name,
+                receiptPdf(ctx, ReceiptData(no, today(), "FEE RECEIPT", st.name,
                     listOf("Mobile" to "+91 ${st.mobile}"),
                     amount, listOf("Total fee" to rupees(pos.totalFee), "Paid so far" to rupees(pos.paid), "Balance" to rupees((pos.totalFee - pos.paid).coerceAtLeast(0))),
                     forText = "${st.course} course fee" + if (st.batch.isNotBlank()) " · ${st.batch} batch" else "", forSub = mode,
@@ -345,7 +349,7 @@ object TelegramBot {
         append("🧾 <b>FEE RECEIPT</b>\n<b>${esc(AppSettings.academyName)}</b>\n")
         append("━━━━━━━━━━━━━━\n")
         append("Receipt no: <b>$no</b>\n")
-        append("Date: ${app.adhyayandesk.students.today().asDate()}\n")
+        append("Date: ${today().asDate()}\n")
         append("Student: <b>${esc(name)}</b>\n")
         if (course.isNotBlank()) append("Course: ${esc(course)}\n")
         append("━━━━━━━━━━━━━━\n")
