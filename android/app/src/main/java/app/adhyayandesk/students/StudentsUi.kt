@@ -741,7 +741,7 @@ private fun StudentDetail(vm: StudentsViewModel, id: Long, onBack: () -> Unit, o
     }
     if (remind && next != null) {
         var marathi by remember { mutableStateOf(true) }
-        val text = feeMessage(marathi, st.name, next.remaining, next.inst.dueOn, if (marathi) "विद्याधन अकॅडमी" else AppSettings.academyName)
+        val text = feeMessage(marathi, st.name, next.remaining, next.inst.dueOn, AppSettings.academyName)
         ModalBottomSheet({ remind = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 SheetTitle("Send a fee reminder", "To ${st.name} · +91 ${st.mobile}")
@@ -988,7 +988,7 @@ private fun CardMessageSheet(s: StudentWithFees, channel: String, t: Long, warn:
     val scope = rememberCoroutineScope()
     val hasDue = s.nextDueAmount > 0 && s.nextDue != null
     var marathi by remember { mutableStateOf(true) }
-    fun draft(mr: Boolean) = if (hasDue) feeMessage(mr, s.name, s.nextDueAmount, s.nextDue ?: t, if (mr) "विद्याधन अकॅडमी" else AppSettings.academyName) else ""
+    fun draft(mr: Boolean) = if (hasDue) feeMessage(mr, s.name, s.nextDueAmount, s.nextDue ?: t, AppSettings.academyName) else ""
     var msg by remember { mutableStateOf(draft(true)) }
     var sending by remember { mutableStateOf(false) }
     val wa = channel == "wa"

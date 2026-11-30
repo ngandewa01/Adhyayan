@@ -8,7 +8,7 @@ data class Student(
     val name: String,
     val mobile: String,
     val aadhaar: String = "",
-    val course: String = "MPSC",
+    val course: String = "General",
     val totalFee: Long,
     val joinedOn: Long, // epoch day
     val notes: String = "",

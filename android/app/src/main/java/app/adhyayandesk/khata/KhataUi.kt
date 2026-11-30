@@ -140,7 +140,7 @@ fun KhataScreen(onClose: () -> Unit) {
         }
     }) {
         Column {
-            Segmented(listOf("all" to "All", Khata.COURSE to "MPSC", Khata.LIBRARY to "Library", Khata.ENQUIRY to "Enquiry"), filter, { filter = it; selected.clear() },
+            Segmented(listOf("all" to "All", Khata.COURSE to "Course", Khata.LIBRARY to "Library", Khata.ENQUIRY to "Enquiry"), filter, { filter = it; selected.clear() },
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 6.dp))
             if (pending.isNotEmpty()) androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Brand.Saffron50)
@@ -149,7 +149,7 @@ fun KhataScreen(onClose: () -> Unit) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("${pending.size} people to confirm", style = MaterialTheme.typography.titleSmall, color = Brand.Saffron800)
-                    Text("Pick MPSC, Library, Enquiry or Skip for each", style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
+                    Text("Pick Course, Library, Enquiry or Skip for each", style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
                 }
                 PillButton("Review", { reviewing = true }, Brand.Saffron600)
             }
@@ -287,7 +287,7 @@ private fun ReviewPage(list: List<Khata.Person>, onBack: () -> Unit) {
             }
             Text("Is this a student?", style = MaterialTheme.typography.labelLarge, color = Brand.Slate500)
             ReviewChoices(choice) { choice = it }
-            Text(when (choice) { null -> "Pick one to continue."; Khata.SKIP -> "Skipped people stay in Old book for review."; else -> "Over ₹20,000 paid plus due is pre-picked as MPSC course. Change it if needed." },
+            Text(when (choice) { null -> "Pick one to continue."; Khata.SKIP -> "Skipped people stay in Old book for review."; else -> "Over ₹20,000 paid plus due is pre-picked as Course. Change it if needed." },
                 style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
             Column(Modifier.fillMaxWidth().softCard(RoundedCornerShape(24.dp), 6.dp).padding(vertical = 6.dp)) {
                 p.entries.forEachIndexed { i, e ->

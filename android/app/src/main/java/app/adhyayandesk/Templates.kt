@@ -39,11 +39,11 @@ object Templates {
     }
 
     /** Sample values, for tests and previews. */
-    val sample = mapOf("name" to "Rohan", "amount" to "₹9,000", "date" to "22 Nov", "course" to "MPSC", "seat" to "14 + locker")
+    val sample = mapOf("name" to "Rohan", "amount" to "₹9,000", "date" to "22 Nov", "course" to "Course", "seat" to "14 + locker")
 
     fun fill(key: String, marathi: Boolean, vars: Map<String, String>): String {
         var s = text(key, marathi)
-        val base = mapOf("academy" to (if (marathi) "विद्याधन अकॅडमी" else AppSettings.academyName), "phone" to AppSettings.academyPhone)
+        val base = mapOf("academy" to AppSettings.academyName, "phone" to AppSettings.academyPhone)
         (base + vars).forEach { (k, v) -> s = s.replace("{$k}", v) }
         return s
     }

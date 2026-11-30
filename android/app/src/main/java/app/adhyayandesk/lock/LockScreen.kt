@@ -101,7 +101,6 @@ fun LockScreen(activity: FragmentActivity, store: LockStore, onUnlocked: () -> U
         }
         Spacer(Modifier.height(18.dp))
         Text(AppSettings.academyName, style = MaterialTheme.typography.headlineMedium, color = Color.White)
-        Text("विद्याधन अकॅडमी", fontFamily = Mukta, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = Brand.Blue200)
         Spacer(Modifier.height(30.dp))
         Text(
             when { confirming -> "Enter the same PIN again"; creating -> "Create a 4-digit PIN"; else -> "Enter your PIN" },

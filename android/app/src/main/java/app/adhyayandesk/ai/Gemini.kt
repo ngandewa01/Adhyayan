@@ -84,7 +84,7 @@ object Gemini {
      * to the next Flash model and remembers the one that worked.
      */
     suspend fun ask(prompt: String, key: String = AppSettings.geminiKey): Grounded = withContext(Dispatchers.IO) {
-        if (key.isBlank()) throw Problem("Add your Gemini key in Settings → MPSC News")
+        if (key.isBlank()) throw Problem("Add your Gemini key in Settings → News")
         fun body(think: Boolean) = buildJsonObject {
             putJsonArray("contents") { addJsonObject { put("role", "user"); putJsonArray("parts") { addJsonObject { put("text", prompt) } } } }
             putJsonArray("tools") { addJsonObject { putJsonObject("google_search") {} } }

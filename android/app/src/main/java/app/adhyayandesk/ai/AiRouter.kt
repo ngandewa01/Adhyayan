@@ -19,12 +19,12 @@ enum class AiProvider(val label: String, val note: String, val connected: Boolea
 
 /** Chooses the main AI and the backup, and asks them. */
 object AiRouter {
-    private const val TEST = "Search mpsc.gov.in for the latest MPSC announcement and reply in one short sentence."
+    private val TEST: String get() = "Search the web for the latest ${AppSettings.exam.ifBlank { "exam" }} announcement and reply in one short sentence."
 
     fun keyOf(p: AiProvider): String = if (p == AiProvider.GEMINI) AppSettings.geminiKey else AppSettings.keyOf(p.name)
     fun saveKey(p: AiProvider, key: String) {
-        if (p == AiProvider.GEMINI) { AppSettings.geminiKey = key.trim(); AppSettings.geminiFromFirebase = false } // typed by the owner: the Firebase key must not replace it
-        else { AppSettings.setKeyOf(p.name, key); if (p == AiProvider.GROQ) AppSettings.groqFromFirebase = false }
+        if (p == AiProvider.GEMINI) AppSettings.geminiKey = key.trim()
+        else AppSettings.setKeyOf(p.name, key)
     }
 
     fun primary(): AiProvider = runCatching { AiProvider.valueOf(AppSettings.aiPrimary) }.getOrDefault(AiProvider.GROQ)
@@ -40,7 +40,7 @@ object AiRouter {
      */
     suspend fun ask(prompt: String, system: String? = null): Grounded {
         val first = primary()
-        if (!ready()) throw AiProblem("Add a ${first.label} key in Settings → MPSC News → API keys")
+        if (!ready()) throw AiProblem("Add a ${first.label} key in Settings → News → API keys")
         if (first == AiProvider.GROQ) {
             // Groq first (it searches and writes the answer); Gemini only if Groq fails or is used up
             val groq = runCatching { if (system == null) askWith(AiProvider.GROQ, prompt) else Groq.ask(prompt, keyOf(AiProvider.GROQ), system) }

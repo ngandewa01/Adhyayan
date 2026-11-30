@@ -9,7 +9,7 @@ import app.adhyayandesk.library.LibraryTab
 import app.adhyayandesk.lock.LockStore
 import app.adhyayandesk.settings.SettingsTab
 import app.adhyayandesk.students.StudentsTab
-import app.adhyayandesk.ui.VidyadhanTheme
+import app.adhyayandesk.ui.AdhyayanTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +22,7 @@ class TabsTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun show(c: @androidx.compose.runtime.Composable () -> Unit) {
-        rule.setContent { VidyadhanTheme { c() } }
+        rule.setContent { AdhyayanTheme { c() } }
         rule.waitForIdle()
     }
     @Test fun home() = show { HomeTab { _, _ -> } }

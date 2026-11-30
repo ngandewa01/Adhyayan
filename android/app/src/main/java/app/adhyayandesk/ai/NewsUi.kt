@@ -31,6 +31,7 @@ import app.adhyayandesk.AppSettings
 import app.adhyayandesk.students.asDate
 import app.adhyayandesk.students.today
 import app.adhyayandesk.telegram.TelegramBot
+import androidx.compose.ui.text.input.KeyboardType
 import app.adhyayandesk.ui.*
 import kotlinx.coroutines.launch
 
@@ -56,7 +57,7 @@ private fun CiteMark(n: Int) {
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.ExtraBold), color = Brand.Blue600)
 }
 
-/** Dashboard card: new MPSC news and today's current affairs. */
+/** Dashboard card: new ${AppSettings.exam} news and today's current affairs. */
 @Composable
 fun NewsCard(onOpen: (String) -> Unit) {
     val ctx = LocalContext.current
@@ -65,19 +66,19 @@ fun NewsCard(onOpen: (String) -> Unit) {
     val news = all.filter { it.kind == News.NEWS }
     val unread = news.filter { !it.read }
     val todayCa = all.count { it.kind == News.CA && it.day == today() }
-    // the card shows only when there is news or today's current affairs (Settings → MPSC News has the rest)
-    if (!AiRouter.ready() || (news.isEmpty() && todayCa == 0)) return
+    // the card shows only when the exam is set and there is news or today's current affairs (Settings → News has the rest)
+    if (!AppSettings.newsReady || !AiRouter.ready() || (news.isEmpty() && todayCa == 0)) return
     Column(Modifier.fillMaxWidth().softCard(RoundedCornerShape(22.dp), 6.dp).clickable { onOpen(News.NEWS) }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Campaign, null, tint = Brand.Saffron600, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(6.dp))
-            Text("MPSC News", style = MaterialTheme.typography.titleSmall, color = Brand.Ink)
+            Text("${AppSettings.exam} News", style = MaterialTheme.typography.titleSmall, color = Brand.Ink)
             if (unread.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Tag("${unread.size} new", Brand.Red600, Color.White) }
             Spacer(Modifier.weight(1f))
             Tag("✓ cited sources", Color(0xFFDCFCE7), Color(0xFF166534))
         }
         when {
             !AiRouter.ready() -> Text("Add an API key in Settings to turn on news.", style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
-            news.isEmpty() -> Text("No MPSC announcements found yet. It checks twice a day.", style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
+            news.isEmpty() -> Text("No ${AppSettings.exam} announcements found yet. It checks twice a day.", style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
             else -> (unread.ifEmpty { news }).take(2).forEach { n ->
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,7 +98,7 @@ fun NewsCard(onOpen: (String) -> Unit) {
     }
 }
 
-/** MPSC News page: news, current affairs and the AI settings. */
+/** ${AppSettings.exam} News page: news, current affairs and the AI settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsPage(start: String, onBack: () -> Unit) {
@@ -114,10 +115,10 @@ fun NewsPage(start: String, onBack: () -> Unit) {
     val all by News.items.collectAsStateWithLifecycle()
     BackHandler(onBack = onBack)
     fun check(only: String? = null) = News.checkNow(ctx, only)
-    HeroPage("MPSC News", "MPSC only", onBack = onBack) {
+    HeroPage("${AppSettings.exam} News", "${AppSettings.exam} only", onBack = onBack) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(News.NEWS to "MPSC News", News.CA to "Current affairs", "SET" to "Settings").forEach { (k, l) -> Pill(l, tab == k) { tab = k } }
+                listOf(News.NEWS to "${AppSettings.exam} News", News.CA to "Current affairs", "SET" to "Settings").forEach { (k, l) -> Pill(l, tab == k) { tab = k } }
             }
             // the whole message is shown (a single-line chip cut off the Gemini reason after the Groq one)
             status?.let { st ->
@@ -150,7 +151,7 @@ fun NewsPage(start: String, onBack: () -> Unit) {
                             }
                         }
                     }
-                    if (AiRouter.ready()) SoftButton(if (busy) "Checking…" else "Check MPSC now", { if (!busy) check(News.NEWS) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh, enabled = !busy)
+                    if (AiRouter.ready()) SoftButton(if (busy) "Checking…" else "Check ${AppSettings.exam} now", { if (!busy) check(News.NEWS) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh, enabled = !busy)
                 }
                 News.CA -> {
                     // weekly (Sunday) and monthly (1st) summaries first, made from the saved daily points
@@ -230,7 +231,7 @@ fun NewsPage(start: String, onBack: () -> Unit) {
                     }
                 }
                 Sources(n.cites)
-                if (n.official) Tag("✓ From mpsc.gov.in", Color(0xFFDCFCE7), Color(0xFF166534))
+                if (n.official) Tag("✓ From ${AppSettings.examSite}", Color(0xFFDCFCE7), Color(0xFF166534))
                 PrimaryButton("Prepare post for students' group", { postText = News.post(n, lang); open = null }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Rounded.Send,
                     custom = androidx.compose.ui.graphics.Brush.linearGradient(listOf(TgBlue, Color(0xFF1C86BB))))
             }
@@ -292,14 +293,22 @@ private fun Pill(text: String, selected: Boolean, small: Boolean = false, onClic
 /** The API keys section and what runs. */
 @Composable
 private fun NewsSettings(busy: Boolean, onCheck: () -> Unit) {
+    var exam by remember { mutableStateOf(AppSettings.exam) }
+    var site by remember { mutableStateOf(AppSettings.examSite) }
+    var list by remember { mutableStateOf(AppSettings.aiChecklist) }
+    Column(Modifier.fillMaxWidth().softCard(RoundedCornerShape(22.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Field(exam, { exam = it; AppSettings.exam = it }, "Exam (for example MPSC, UPSC, NEET)")
+        Field(site, { site = it; AppSettings.examSite = it }, "Exam website (for example mpsc.gov.in)", keyboard = KeyboardType.Uri)
+        Field(list, { list = it; AppSettings.aiChecklist = it }, "What counts as a current-affairs point (optional)", singleLine = false, minLines = 3)
+    }
     ApiKeysCard(onSaved = onCheck)
     Column(Modifier.fillMaxWidth().softCard(RoundedCornerShape(22.dp), 4.dp).padding(horizontal = 14.dp, vertical = 4.dp)) {
         var a by remember { mutableStateOf(AppSettings.newsOn) }
         var b by remember { mutableStateOf(AppSettings.digestOn) }
         var c by remember { mutableStateOf(AppSettings.newsNotify) }
-        Toggle("Check MPSC news", "Twice a day, when the phone is online", a) { a = it; AppSettings.newsOn = it }
+        Toggle("Check ${AppSettings.exam} news", "Twice a day, when the phone is online", a) { a = it; AppSettings.newsOn = it }
         HorizontalDivider(color = Brand.Line)
-        Toggle("Daily current affairs (Marathi)", "MPSC syllabus topics only, made in the first check of the day", b) { b = it; AppSettings.digestOn = it }
+        Toggle("Daily current affairs (Marathi)", "Exam syllabus topics only, made in the first check of the day", b) { b = it; AppSettings.digestOn = it }
         HorizontalDivider(color = Brand.Line)
         Toggle("Notify me about new news", "Advertisements, results, answer keys, admit cards", c) { c = it; AppSettings.newsNotify = it }
         HorizontalDivider(color = Brand.Line)
@@ -313,8 +322,8 @@ private fun NewsSettings(busy: Boolean, onCheck: () -> Unit) {
         HorizontalDivider(color = Brand.Line)
         Row(Modifier.padding(vertical = 10.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Grounded and MPSC-only", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
-                Text("Always on: every line must be backed by mpsc.gov.in, a government site or a trusted newspaper; anything else is dropped",
+                Text("Grounded and exam-only", style = MaterialTheme.typography.bodyLarge, color = Brand.Ink)
+                Text("Always on: every line must be backed by the exam website, a government site or a trusted newspaper; anything else is dropped",
                     style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
             }
         }

@@ -6,9 +6,17 @@ import app.adhyayandesk.ai.Source
 import app.adhyayandesk.ai.Support
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = AcademyApp::class)
 class NewsTest {
+    @Before fun exam() { AppSettings.exam = "MPSC"; AppSettings.examSite = "mpsc.gov.in" }
+
     private val text = """
 ###
 TYPE: Advertisement

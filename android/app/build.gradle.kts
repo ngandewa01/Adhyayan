@@ -13,8 +13,10 @@ android {
         applicationId = "app.adhyayandesk"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        // Sales-demo build (-Pdemo=true): opens on a sample academy. Never set for the real product.
+        buildConfigField("boolean", "DEMO", (project.findProperty("demo") as String?)?.toBoolean()?.toString() ?: "false")
         // Firebase (cloud sync): read from app/google-services.json when it is there. Without it the app works as before, phone only.
         val gs = file("google-services.json")
         if (gs.exists()) {
@@ -101,7 +103,6 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.config)
     implementation(libs.credentials)
     implementation(libs.credentials.play)
     implementation(libs.googleid)

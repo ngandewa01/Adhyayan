@@ -25,7 +25,7 @@ data class ReceiptData(
     val summary: List<Pair<String, String>> = emptyList(),
     /** One line under the fee table, when there is no next installment to show. */
     val footnote: String = "",
-    /** The main line of the particulars table, e.g. "MPSC course fee · Evening batch". */
+    /** The main line of the particulars table, e.g. "Course fee · Evening batch". */
     val forText: String = "",
     /** The small line under it: installment, payment mode, reference. */
     val forSub: String = "",

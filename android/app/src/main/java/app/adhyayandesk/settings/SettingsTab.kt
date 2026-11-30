@@ -226,7 +226,7 @@ private fun MainPage(lock: LockStore, onClose: (() -> Unit)?, onGo: (Go, Long) -
         Found("Backup & restore", "backup restore drive excel export start fresh delete", "Data", Icons.Rounded.CloudUpload, dataC) { open(Page.Backup) },
         Found("Cloud sync & devices", "cloud google sign in devices phones disconnect main", "Data", Icons.Rounded.CloudSync, dataC) { open(Page.Cloud) },
         Found("Monthly reports", "report reports pdf month year income", "Tools and app", Icons.Rounded.AccountBalanceWallet, toolsC) { onGo(Go.Money, 0) },
-        Found("News & current affairs", "mpsc news ai gemini groq key", "Tools and app", Icons.Rounded.AutoAwesome, toolsC) { open(Page.News) },
+        Found("News & current affairs", "news exam ai gemini groq key", "Tools and app", Icons.Rounded.AutoAwesome, toolsC) { open(Page.News) },
         Found("Updates & about", "version update app", "Tools and app", Icons.Rounded.SystemUpdate, toolsC) { open(Page.Updates) },
     )
     HeroPage("Settings", onBack = onClose, actions = { SyncChip(cloud.state == Cloud.State.On) }, header = {
@@ -511,7 +511,7 @@ private fun TemplateEditor(key: String, onBack: () -> Unit) {
     }
     Text("Preview · sample student", style = MaterialTheme.typography.labelMedium, color = Brand.Slate500)
     MessageBubble(draft.replace("{name}", "Rohan").replace("{amount}", "₹9,000").replace("{date}", "22 Nov")
-        .replace("{seat}", "14 + locker").replace("{academy}", if (marathi) "विद्याधन अकॅडमी" else AppSettings.academyName)
+        .replace("{seat}", "14 + locker").replace("{academy}", AppSettings.academyName)
         .replace("{phone}", AppSettings.academyPhone.ifBlank { "+91 98220 00000" }), marathi)
 
     androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -689,7 +689,7 @@ private fun BackupPage() {
         }
         Text("Saves all records, photos and settings in one file. Save it to Google Drive every week, and always before changing phones. Choose Drive in the screen that opens.",
             style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
-        PrimaryButton("Back up now", { backupLauncher.launch("vidyadhan-backup-${java.time.LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Backup)
+        PrimaryButton("Back up now", { backupLauncher.launch("adhyayan-backup-${java.time.LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Backup)
     }
     status?.let { StatusChip(it, if (it.contains("fail")) Tone.Bad else Tone.Good) }
 

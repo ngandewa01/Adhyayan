@@ -4,7 +4,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.adhyayandesk.ai.AiProvider
 import app.adhyayandesk.ai.ApiKeyRow
-import app.adhyayandesk.ui.VidyadhanTheme
+import app.adhyayandesk.ui.AdhyayanTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +19,7 @@ class ApiKeysTapTest {
 
     @Test fun tenTapsOpenEditing() {
         AppSettings.geminiKey = "AIzaSyTestKey1234567890abcdefghij"
-        rule.setContent { VidyadhanTheme { ApiKeyRow(AiProvider.GEMINI) {} } }
+        rule.setContent { AdhyayanTheme { ApiKeyRow(AiProvider.GEMINI) {} } }
         rule.waitForIdle()
         repeat(6) { rule.onNodeWithText("Gemini key").performClick(); rule.waitForIdle() }
         rule.onNodeWithText("3 more").assertDoesNotExist()

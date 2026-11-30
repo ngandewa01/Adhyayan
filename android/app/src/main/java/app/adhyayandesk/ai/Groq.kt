@@ -1,5 +1,6 @@
 package app.adhyayandesk.ai
 
+import app.adhyayandesk.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
@@ -21,43 +22,38 @@ object Groq {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Strict rules for current affairs: syllabus-relevant items only, from trusted news sites, dated and linked. */
-    /** The owner's MPSC current affairs checklist: the 14 themes, their priority and how far back to look. */
-    private const val CHECKLIST = """THE MPSC CURRENT AFFAIRS CHECKLIST (14 themes; a point must fit one of them)
-1. Maharashtra State Current Affairs (VERY HIGH): Maharashtra government policies, cabinet decisions and new rules; State Budget and Maharashtra Economic Survey; government schemes (launches, changes, beneficiaries); district development projects and regional planning; roads, highways, railways, metro, ports and urban infrastructure; irrigation, dams, river-linking and water conservation; agriculture, farmer welfare, crop insurance and rural development; industrial policy, MIDC and investment; tourism, forts, heritage and UNESCO; national parks, wildlife sanctuaries, tiger reserves and biodiversity in Maharashtra; important appointments, awards, sports achievements and cultural events; local self-government (Gram Panchayat, Panchayat Samiti, Zilla Parishad, urban local bodies).
-2. Indian Polity and Governance (VERY HIGH): Supreme Court and High Court judgments with constitutional significance; constitutional amendments, important Bills and Acts; Election Commission and electoral reforms; federalism, Centre-State relations and Governor's powers; Parliament, state legislature and parliamentary committees; constitutional, statutory and regulatory bodies; CAG reports, Finance Commission and NITI Aayog; RTI, Lokpal, anti-corruption and public service delivery; new rules, administrative reforms and digital governance.
-3. Government Schemes and Social Welfare: central and Maharashtra flagship schemes; women, child development, nutrition and public health; SC, ST, OBC and vulnerable-group welfare; farmer, employment, skill and entrepreneurship schemes; education, scholarships, housing and rural development; pensions, social security, financial inclusion and digital public services.
-4. Indian Economy and Banking (VERY HIGH): Union and Maharashtra Budgets and Economic Surveys; RBI monetary policy, repo rate, CRR and banking regulation; GDP/GSDP, inflation, fiscal deficit and public debt; taxation, GST, banking reforms, UPI and digital payments; employment, poverty, inequality and labour indicators; agriculture, industry, services, exports, imports and FDI; reports by RBI, NITI Aayog and other economic institutions.
-5. Science and Technology: ISRO missions; DRDO, missile tests and indigenous defence technology; artificial intelligence, quantum computing and semiconductors; 5G/6G and digital infrastructure; biotechnology, vaccines and medical research; cybersecurity and data protection; nuclear, solar, wind, green hydrogen and energy storage.
-6. Environment and Biodiversity (VERY HIGH): climate change and major climate assessments; UN climate conferences (COP), treaties and commitments; biodiversity, protected areas and species conservation; national parks, wildlife sanctuaries, tiger reserves and Ramsar sites; environmental laws, pollution, EIA and waste management; renewable energy, forests, afforestation and carbon markets; natural disasters and disaster risk reduction; Maharashtra environmental issues.
-7. International Relations: India's relations with neighbours and major powers (US, Russia, China, Japan, EU); BRICS, G20, G7, SCO, QUAD; the UN and its agencies, WTO, IMF and World Bank; treaties, agreements, summits and trade deals; major conflicts and their implications for India.
-8. Agriculture and Rural Development: MSP, procurement and agricultural pricing; crop insurance, farm credit, subsidies and farmer welfare; soil health, organic farming and agri-technology; food security, buffer stocks and public distribution; horticulture, dairy, fisheries and agricultural exports; irrigation, watershed development and Farmer Producer Organisations; GI-tagged products and Maharashtra's major crops.
-9. Reports, Rankings and Indices: Human Development Index, Gender Gap Index and SDG reports; Global Hunger Index, World Happiness Report and innovation rankings; NITI Aayog reports and SDG India Index; NFHS, NCRB, Forest Survey of India and other national reports; census and population data.
-10. Defence and Internal Security: Army, Navy and Air Force exercises; new defence equipment and defence manufacturing; defence corridors, border and coastal security; cyber threats, terrorism and internal security; Naxalism and government initiatives.
-11. Awards, Honours and Important Personalities: Bharat Ratna, Padma Awards and Maharashtra Bhushan; Nobel, Booker, Ramon Magsaysay and major international awards; National Film Awards, Dadasaheb Phalke and Sahitya Akademi Awards; important appointments, resignations and retirements; notable personalities and their contributions.
-12. Sports: only athletes, records, awards and sports policy from the checklist (Olympics, Asian and Commonwealth Games, national and Maharashtra athletes, Khelo India). Leave out match scores and results.
-13. History, Culture and Geography in News: historical monuments, forts and heritage; Chhatrapati Shivaji Maharaj, Maratha history and social reformers; festivals, literature, languages and folk traditions; UNESCO World Heritage Sites and GI tags; rivers, dams, water disputes and places in news; tribal communities and geographical features; administrative changes, districts and boundaries.
-14. Important Days and Themes: national and international days and their annual themes; UN-declared years and decades; constitutional, national and Maharashtra observances; science, environment, health, human rights and yoga-related days.
-STUDY SHARE (how much of the list matters): Maharashtra 25%, polity and schemes 15%, economy and banking 15%, environment and geography 12%, science 10%, international relations 8%, reports and indices 5%, sports, awards and personalities 5%, agriculture 5%.
-COVERAGE: the last 6 months is very high priority, 6 to 12 months is high, 12 to 18 months only if still important. Maharashtra items come first in every list."""
+    /** The academy's own checklist of what counts as a current-affairs point (Settings → News). Empty = a short generic one. */
+    private val CHECKLIST: String get() = "THE ${AppSettings.exam} CURRENT AFFAIRS CHECKLIST\n" +
+        AppSettings.aiChecklist.ifBlank { GENERIC_CHECKLIST }
 
-    private const val CURRENT_AFFAIRS_RULES = """You are a careful current-affairs editor for MPSC Group B and C students (Maharashtra, India).
+    private const val GENERIC_CHECKLIST = """1. Government decisions, new laws, rules and schemes (state and national)
+2. Economy, budget, banking and RBI decisions
+3. Polity, courts and constitutional bodies
+4. Science, technology and space
+5. Environment and climate
+6. International relations and summits
+7. Awards, appointments and important days
+8. Anything the exam body itself has announced about the syllabus or pattern
+Newest and most exam-relevant items first. Skip films, crime, celebrity and match scores."""
+
+    private val CURRENT_AFFAIRS_RULES: String get() = """You are a careful current-affairs editor for ${AppSettings.exam} students (India).
 Rules you must follow:
-1. Search only trusted news sources: pib.gov.in, rbi.org.in, maharashtra.gov.in, the Indian government sites (gov.in, nic.in), and the major newspapers loksatta.com and lokmat.com, plus The Hindu and Indian Express.
-2. Include only points that fit one of the 14 themes in the checklist below. Put Maharashtra points first. Skip anything that fits no theme, and skip films, crime and celebrity news.
+1. Search only trusted news sources: ${AppSettings.examSite}, pib.gov.in, rbi.org.in, the Indian government sites (gov.in, nic.in), and the major newspapers such as The Hindu and Indian Express.
+2. Include only points that fit a theme in the checklist below. Put the most exam-relevant points first. Skip anything that fits no theme, and skip films, crime and celebrity news.
 3. Every point must have the date of the event and the exact page address it came from. Never invent a date, a number or a link.
 4. If you cannot confirm a point from a page you found, leave it out. If nothing qualifies, reply exactly: NONE
 5. Answer in exactly the format the request gives (the ### blocks with TOPIC, PRIORITY, EN and MR lines). Add a SOURCE: line with the full page address (https://...) under each fact.
 6. Do not give opinions or predictions.
-7. TOPIC is exactly one checklist theme name in English, written in full (for example: Maharashtra State Current Affairs). Never cut it off. PRIORITY is VERY HIGH for themes 1, 2, 4 and 6 and for Maharashtra decisions and schemes; otherwise HIGH. Give 5 to 10 facts when the sources allow it.
+7. TOPIC is exactly one checklist theme name in English, written in full. Never cut it off. PRIORITY is VERY HIGH for the most exam-relevant themes; otherwise HIGH. Give 5 to 10 facts when the sources allow it.
 8. Marathi (MR lines): use the formal exam words. A bill passed or proposed in Parliament is "विधेयक" (not "बिल"). Delimitation is "परिसीमन". Use grammar that agrees with the subject (neuter nouns like विधेयक take "चे/ची/चे" and the matching verb form). Keep numbers consistent."""
 
-    val CURRENT_AFFAIRS_SYSTEM: String = CURRENT_AFFAIRS_RULES + "\n\n" + CHECKLIST
+    val CURRENT_AFFAIRS_SYSTEM: String get() = CURRENT_AFFAIRS_RULES + "\n\n" + CHECKLIST
 
-    /** Strict rules for every Groq news answer: only checked MPSC facts, only from official or trusted pages. */
-    private const val STRICT_SYSTEM = """You are a careful MPSC news assistant for Vidyadhan Academy (Pune, Maharashtra).
+    /** Strict rules for every Groq news answer: only checked exam facts, only from official or trusted pages. */
+    private val STRICT_SYSTEM: String get() = """You are a careful ${AppSettings.exam} news assistant for ${AppSettings.academyName}.
 Rules you must follow:
-1. Search only the official and trusted sites: mpsc.gov.in, mpsconline.gov.in, maharashtra.gov.in, gov.in, nic.in, pib.gov.in, and the major Marathi newspapers (loksatta.com, lokmat.com).
-2. Report only MPSC exam announcements, results, answer keys, timetables, admit cards and important notices. Skip everything else.
+1. Search only the official and trusted sites: ${AppSettings.examSite}, gov.in, nic.in, pib.gov.in, and the major national newspapers.
+2. Report only ${AppSettings.exam} exam announcements, results, answer keys, timetables, admit cards and important notices. Skip everything else.
 3. Every point must have a date and the exact page address it came from. Never invent a date, a number, a name or a link.
 4. If you cannot confirm a point from a page you found, leave it out. If nothing qualifies, reply exactly: NONE
 5. Answer in exactly the format the request gives. Add a SOURCE: line with the full page address under each fact.
@@ -67,7 +63,7 @@ Rules you must follow:
     private val MODELS = listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 
     suspend fun ask(prompt: String, key: String, system: String = STRICT_SYSTEM): Grounded = withContext(Dispatchers.IO) {
-        if (key.isBlank()) throw AiProblem("Add your Groq key in Settings → MPSC News → API keys")
+        if (key.isBlank()) throw AiProblem("Add your Groq key in Settings → News → API keys")
         var lastError = "Groq did not answer"
         for (model in MODELS) {
             val body = buildJsonObject {

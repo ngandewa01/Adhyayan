@@ -19,7 +19,7 @@ object Khata {
     const val DONE = "DONE"
     const val SKIP = "SKIP"
     val TYPES = listOf(COURSE, LIBRARY, ENQUIRY, OTHER)
-    fun label(t: String) = when (t) { COURSE -> "MPSC course"; LIBRARY -> "Library"; ENQUIRY -> "Enquiry"; SKIP -> "Skip for now"; else -> "Other" }
+    fun label(t: String) = when (t) { COURSE -> "Course"; LIBRARY -> "Library"; ENQUIRY -> "Enquiry"; SKIP -> "Skip for now"; else -> "Other" }
 
     /** A first guess from the name, which the owner can change: "Enquiry" lines, "Stu"/"Std"/"MPSC" lines. */
     fun guessType(name: String): String = when {

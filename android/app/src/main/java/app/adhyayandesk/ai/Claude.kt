@@ -1,5 +1,6 @@
 package app.adhyayandesk.ai
 
+import app.adhyayandesk.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
@@ -21,7 +22,7 @@ object Claude {
     private const val URL = "https://api.anthropic.com/v1/messages"
     private const val VERSION = "2023-06-01"
     /** Answers are searched only on these sites (government and trusted newspapers). */
-    val DOMAINS = listOf("mpsc.gov.in", "mpsconline.gov.in", "maharashtra.gov.in", "gov.in", "nic.in", "pib.gov.in", "rbi.org.in",
+    val DOMAINS = listOfNotNull(AppSettings.examSite.takeIf { it.isNotBlank() }) + listOf("gov.in", "nic.in", "pib.gov.in", "rbi.org.in",
         "loksatta.com", "lokmat.com", "maharashtratimes.com", "esakal.com", "thehindu.com", "indianexpress.com",
         "timesofindia.indiatimes.com", "hindustantimes.com", "livemint.com", "unfccc.int", "un.org")
     /** Limits per request, to keep the cost small. */
@@ -35,7 +36,7 @@ object Claude {
 
     /** Asks Claude to search the trusted sites and answer. Each text piece keeps the pages it cites. */
     suspend fun ask(prompt: String, key: String, searches: Int = MAX_SEARCHES): Grounded = withContext(Dispatchers.IO) {
-        if (key.isBlank()) throw AiProblem("Add your Claude key in Settings → MPSC News")
+        if (key.isBlank()) throw AiProblem("Add your Claude key in Settings → News")
         val messages = mutableListOf(buildJsonObject { put("role", "user"); put("content", prompt) })
         var last: JsonObject? = null
         repeat(3) {
@@ -63,7 +64,7 @@ object Claude {
 
     /** Checks the key and that web search works. Returns how many pages were found. */
     suspend fun test(key: String): Int =
-        ask("Search mpsc.gov.in for the latest MPSC announcement and reply in one short sentence.", key, searches = 1).sources.size
+        ask("Search the web for the latest ${AppSettings.exam.ifBlank { "exam" }} announcement and reply in one short sentence.", key, searches = 1).sources.size
 
     private fun send(key: String, body: JsonObject): JsonObject {
         val r = http.newCall(Request.Builder().url(URL).header("x-api-key", key).header("anthropic-version", VERSION)

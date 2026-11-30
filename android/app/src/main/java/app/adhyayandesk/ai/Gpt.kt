@@ -23,7 +23,7 @@ object Gpt {
 
     /** Asks GPT to search the trusted sites and answer. Each text piece keeps the pages it cites. */
     suspend fun ask(prompt: String, key: String): Grounded = withContext(Dispatchers.IO) {
-        if (key.isBlank()) throw AiProblem("Add your GPT key in Settings → MPSC News → API keys")
+        if (key.isBlank()) throw AiProblem("Add your GPT key in Settings → News → API keys")
         val body = buildJsonObject {
             put("model", MODEL)
             put("input", prompt)

@@ -87,7 +87,7 @@ object OldBook {
         db.withTransaction {
             db.khata().setType(p.key, choice)
             if (choice == Khata.COURSE || choice == Khata.LIBRARY) {
-                val st = Student(name = p.name, mobile = p.mobile, course = if (choice == Khata.COURSE) "MPSC" else "Library",
+                val st = Student(name = p.name, mobile = p.mobile, course = if (choice == Khata.COURSE) AppSettings.courseList.first() else "Library",
                     totalFee = 0, joinedOn = p.entries.first().date, khataKey = p.key)
                 val id = db.students().insert(st)
                 val plan = planFor(id, db.khata().forKey(p.key).filter { it.kind != "PAYMENT_MOVED" })

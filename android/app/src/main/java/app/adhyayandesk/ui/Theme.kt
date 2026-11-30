@@ -159,6 +159,6 @@ private val Scheme = lightColorScheme(
 )
 
 @Composable
-fun VidyadhanTheme(content: @Composable () -> Unit) {
+fun AdhyayanTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = Scheme, typography = AppType, shapes = AppShapes, content = content)
 }

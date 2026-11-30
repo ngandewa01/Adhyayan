@@ -57,7 +57,7 @@ import app.adhyayandesk.students.Handoff
 import app.adhyayandesk.students.StudentsTab
 import app.adhyayandesk.ui.Brand
 import app.adhyayandesk.ui.LocalNavHider
-import app.adhyayandesk.ui.VidyadhanTheme
+import app.adhyayandesk.ui.AdhyayanTheme
 
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,7 +68,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         val store = LockStore(this)
         setContent {
-            VidyadhanTheme {
+            AdhyayanTheme {
                 var unlocked by rememberSaveable { mutableStateOf(false) }
                 // first open: sign in with Google or use this phone only; then the PIN as before
                 val welcome = !AppSettings.welcomed && app.adhyayandesk.cloud.Cloud.state != app.adhyayandesk.cloud.Cloud.State.On

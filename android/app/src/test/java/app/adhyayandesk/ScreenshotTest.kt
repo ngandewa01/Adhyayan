@@ -198,7 +198,7 @@ class ScreenshotTest {
         AppSettings.botToken = ""; AppSettings.botName = ""; AppSettings.clearTelegramChat("k_s1")
         // account card and devices
         val now = System.currentTimeMillis()
-        app.adhyayandesk.cloud.Cloud.previewSignedIn("vidyadhan.academy@gmail.com")
+        app.adhyayandesk.cloud.Cloud.previewSignedIn("demo.academy@example.com")
         app.adhyayandesk.cloud.Devices.preview(listOf(
             app.adhyayandesk.cloud.Devices.Device(AppSettings.installId, "Samsung Galaxy M34", "0.7.76", now, false),
             app.adhyayandesk.cloud.Devices.Device("b", "Redmi Note 12", "0.7.76", now - 10 * 60_000, false),
@@ -227,7 +227,7 @@ class ScreenshotTest {
         if (rule.onAllNodesWithText("Who paid", substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()) { rule.onNodeWithText("Who paid", substring = true, ignoreCase = true).performScrollTo(); shot("L10-who-paid") }
         if (rule.onAllNodesWithText("Where it went", substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()) { rule.onNodeWithText("Where it went", substring = true, ignoreCase = true).performScrollTo(); shot("L11-where-went") }
         nav("Settings"); shot("L7-bot")
-        app.adhyayandesk.cloud.Cloud.previewSignedIn("vidyadhan.academy@gmail.com")
+        app.adhyayandesk.cloud.Cloud.previewSignedIn("demo.academy@example.com")
         app.adhyayandesk.cloud.Devices.preview(listOf(
             app.adhyayandesk.cloud.Devices.Device(AppSettings.installId, "Samsung Galaxy M34", "0.7.76", System.currentTimeMillis(), false),
             app.adhyayandesk.cloud.Devices.Device("b", "Redmi Note 12", "0.7.76", System.currentTimeMillis() - 600_000, false)), AppSettings.installId)

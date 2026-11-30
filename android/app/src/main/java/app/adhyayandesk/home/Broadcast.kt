@@ -75,15 +75,15 @@ object BroadcastRun {
     }
 }
 
-private val presets = listOf(
-    Triple("Holiday", "नमस्कार {name}, उद्या अकॅडमीला सुट्टी आहे. परवापासून वर्ग नेहमीप्रमाणे सुरू राहतील. — विद्याधन अकॅडमी",
-        "Hello {name}, the academy is closed tomorrow. Classes continue as usual the day after. — Vidyadhan Academy"),
-    Triple("Test", "नमस्कार {name}, रविवारी सकाळी १० वाजता सराव परीक्षा आहे. वेळेवर उपस्थित राहा. — विद्याधन अकॅडमी",
-        "Hello {name}, there is a practice test on Sunday at 10 am. Please be on time. — Vidyadhan Academy"),
-    Triple("Fees", "नमस्कार {name}, कृपया तुमची थकित फी लवकरात लवकर भरावी. धन्यवाद. — विद्याधन अकॅडमी",
-        "Hello {name}, please pay your pending fee at the earliest. Thank you. — Vidyadhan Academy"),
-    Triple("New batch", "नमस्कार {name}, नवीन MPSC बॅच लवकरच सुरू होत आहे. प्रवेशासाठी संपर्क करा. — विद्याधन अकॅडमी",
-        "Hello {name}, a new MPSC batch starts soon. Contact us for admission. — Vidyadhan Academy"),
+private val presets: List<Triple<String, String, String>> get() = listOf(
+    Triple("Holiday", "नमस्कार {name}, उद्या अकॅडमीला सुट्टी आहे. परवापासून वर्ग नेहमीप्रमाणे सुरू राहतील. — ${AppSettings.academyName}",
+        "Hello {name}, the academy is closed tomorrow. Classes continue as usual the day after. — ${AppSettings.academyName}"),
+    Triple("Test", "नमस्कार {name}, रविवारी सकाळी १० वाजता सराव परीक्षा आहे. वेळेवर उपस्थित राहा. — ${AppSettings.academyName}",
+        "Hello {name}, there is a practice test on Sunday at 10 am. Please be on time. — ${AppSettings.academyName}"),
+    Triple("Fees", "नमस्कार {name}, कृपया तुमची थकित फी लवकरात लवकर भरावी. धन्यवाद. — ${AppSettings.academyName}",
+        "Hello {name}, please pay your pending fee at the earliest. Thank you. — ${AppSettings.academyName}"),
+    Triple("New batch", "नमस्कार {name}, नवीन बॅच लवकरच सुरू होत आहे. प्रवेशासाठी संपर्क करा. — ${AppSettings.academyName}",
+        "Hello {name}, a new batch starts soon. Contact us for admission. — ${AppSettings.academyName}"),
 )
 
 private fun forEveryone(text: String, marathi: Boolean) = text.replace("{name}", if (marathi) "सर्व विद्यार्थ्यांनो" else "everyone")

@@ -22,7 +22,7 @@ object AppSettings {
     // ── shared with the academy's other phones through the cloud ──
     /** Called after a setting changes (cloud sync listens). */
     var onChange: ((String) -> Unit)? = null
-    private val sharedKeys = setOf("name", "phone", "address", "rprefix", "courses", "batches", "inst", "lateFee", "lateOn", "enqDays", "seats", "lockerCount", "lockerDep", "lockerFee", "tgLink", "groupLink", "syllabusLink")
+    private val sharedKeys = setOf("name", "phone", "address", "rprefix", "courses", "exam", "examSite", "aiChecklist", "batches", "inst", "lateFee", "lateOn", "enqDays", "seats", "lockerCount", "lockerDep", "lockerFee", "tgLink", "groupLink", "syllabusLink")
     /** Settings every phone of the academy uses (not phone-only things like the bot, reminders already sent or the dashboard order). */
     fun isShared(k: String) = k in sharedKeys || k.startsWith("cf_") || k.startsWith("tpl_")
     fun sharedValues(): Map<String, String> = s.filterKeys(::isShared).toMap()
@@ -35,6 +35,8 @@ object AppSettings {
     }
 
     // ── cloud sync state (this phone only) ──
+    /** Sales-demo builds only: the sample academy has been loaded. */
+    var demoSeeded: Boolean get() = get("demoSeeded", "") == "1"; set(v) = put("demoSeeded", if (v) "1" else "")
     var welcomed: Boolean get() = get("welcomed", "") == "1"; set(v) = put("welcomed", if (v) "1" else "")
     var cloudAcademy: String get() = get("cloudAcademy", ""); set(v) = put("cloudAcademy", v)
     var cloudDevice: Long get() = get("cloudDevice", "0").toLongOrNull() ?: 0; set(v) = put("cloudDevice", v.toString())
@@ -42,7 +44,7 @@ object AppSettings {
     val installId: String get() = get("installId", "").ifBlank { java.util.UUID.randomUUID().toString().also { put("installId", it) } }
     var cloudLast: Long get() = get("cloudLast", "0").toLongOrNull() ?: 0; set(v) = put("cloudLast", v.toString())
 
-    var academyName: String get() = get("name", "Vidyadhan Academy"); set(v) = put("name", v)
+    var academyName: String get() = get("name", "My Academy"); set(v) = put("name", v)
     /** Sent to each student after they start the bot: the academy group link and the syllabus (PDF link). Shared by all phones. */
     var groupLink: String get() = get("groupLink", ""); set(v) = put("groupLink", v.trim())
     var syllabusLink: String get() = get("syllabusLink", ""); set(v) = put("syllabusLink", v.trim())
@@ -51,9 +53,9 @@ object AppSettings {
     fun setWelcomeName(i: Int, v: String) = put("welcomeName$i", v.trim())
     var academyPhone: String get() = get("phone", ""); set(v) = put("phone", v)
     var academyAddress: String get() = get("address", ""); set(v) = put("address", v)
-    var receiptPrefix: String get() = get("rprefix", "VA"); set(v) = put("rprefix", v)
-    var courses: String get() = get("courses", "MPSC"); set(v) = put("courses", v)
-    val courseList: List<String> get() = courses.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("MPSC") }
+    var receiptPrefix: String get() = get("rprefix", "AD"); set(v) = put("rprefix", v)
+    var courses: String get() = get("courses", "General"); set(v) = put("courses", v)
+    val courseList: List<String> get() = courses.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("General") }
 
     /** Usual fee of a course (filled in on the admission form); 0 = not set. */
     fun courseFee(course: String): Long = get("cf_$course", "0").toLongOrNull() ?: 0
@@ -96,7 +98,13 @@ object AppSettings {
     var botOwnerCode: String get() = get("botOwnerCode", ""); set(v) = put("botOwnerCode", v)
     /** The students' Telegram group (registered by sending /students there). */
     var botStudentsChat: Long get() = get("botStudents", "0").toLongOrNull() ?: 0; set(v) = put("botStudents", v.toString())
-    // MPSC news (AI). The key is shared with the academy's other phones through the cloud; once saved it is not edited.
+    /** The exam this academy trains for (for example "MPSC", "UPSC", "NEET") and its official website; the news and current-affairs helper works only when the exam is set. */
+    var exam: String get() = get("exam", ""); set(v) = put("exam", v.trim())
+    var examSite: String get() = get("examSite", "").lowercase().removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/'); set(v) = put("examSite", v.trim())
+    /** What counts as a current-affairs point for this exam. Empty = a short generic list. */
+    var aiChecklist: String get() = get("aiChecklist", ""); set(v) = put("aiChecklist", v.trim())
+    val newsReady: Boolean get() = exam.isNotBlank()
+    // News and current affairs (AI). Each academy types its own key in Settings; nothing is shared from outside.
     var aiPrimary: String get() = get("aiPrimary", "GROQ"); set(v) = put("aiPrimary", v)
     /** Phones saved before Groq became the first choice were set to Gemini; switch them to Groq once. */
     fun migrateAiPrimary() {
@@ -107,11 +115,7 @@ object AppSettings {
     /** Key of an AI other than Gemini (Gemini keeps its own setting above). */
     fun keyOf(name: String): String = get("key_$name", "")
     fun setKeyOf(name: String, v: String) = put("key_$name", v.trim())
-    /** True when the Groq key came from the Firebase console (Remote Config). */
-    var groqFromFirebase: Boolean get() = get("groqFb", "") == "1"; set(v) = put("groqFb", if (v) "1" else "")
     var geminiKey: String get() = get("gemKey", ""); set(v) = put("gemKey", v)
-    /** True when the key came from the Firebase console (Remote Config). */
-    var geminiFromFirebase: Boolean get() = get("gemFb", "") == "1"; set(v) = put("gemFb", if (v) "1" else "")
     var geminiModel: String get() = get("gemModel", ""); set(v) = put("gemModel", v)
     var newsOn: Boolean get() = get("newsOn", "1") == "1"; set(v) = put("newsOn", if (v) "1" else "0")
     var digestOn: Boolean get() = get("digestOn", "1") == "1"; set(v) = put("digestOn", if (v) "1" else "0")

@@ -70,7 +70,7 @@ fun BotPage(onGo: (Go, Long) -> Unit, onBack: () -> Unit = {}, onMessages: () ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             topContent()
             if (!connected) Card("Connect your Telegram bot") {
-                Text("1. In Telegram, open @BotFather and send /newbot. Give it a name, e.g. Vidyadhan Academy Bot.\n" +
+                Text("1. In Telegram, open @BotFather and send /newbot. Give it a name, e.g. My Academy Bot.\n" +
                     "2. BotFather replies with a token (a long code). Copy it and paste it here.\n" +
                     "3. Share your bot's join link in the students' group. Each student presses Start and taps “Share my phone number”; the app matches it to their mobile and connects them.",
                     style = MaterialTheme.typography.bodySmall, color = Brand.Slate600)
@@ -93,7 +93,7 @@ fun BotPage(onGo: (Go, Long) -> Unit, onBack: () -> Unit = {}, onMessages: () ->
                     style = MaterialTheme.typography.bodySmall, color = Brand.Slate500)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SoftButton("Share bot link", {
-                        val msg = "${AppSettings.academyName}: get your fee receipts, reminders and MPSC updates on Telegram. Open ${TelegramBot.joinLink}, press Start, then tap “Share my phone number”."
+                        val msg = "${AppSettings.academyName}: get your fee receipts, reminders and updates on Telegram. Open ${TelegramBot.joinLink}, press Start, then tap “Share my phone number”."
                         runCatching { ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(android.content.Intent.EXTRA_TEXT, msg), "Share bot link")) }
                     },

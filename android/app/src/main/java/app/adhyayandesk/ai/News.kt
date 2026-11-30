@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
 @Serializable data class Cite(val title: String, val domain: String, val uri: String)
 @Serializable data class KeyDate(val label: String, val value: String, val cite: Int)
 
-/** One MPSC news item or one current-affairs point. Every line shown was backed by a cited page. */
+/** One ${AppSettings.exam} news item or one current-affairs point. Every line shown was backed by a cited page. */
 @Serializable
 data class NewsItem(
     val id: String, val kind: String, // NEWS or CA
@@ -36,16 +36,16 @@ data class NewsItem(
 )
 
 /**
- * MPSC news and the daily current-affairs digest, made by Gemini with Google Search and checked by the app:
+ * ${AppSettings.exam} news and the daily current-affairs digest, made by Gemini with Google Search and checked by the app:
  * a line is kept only when Google's grounding data shows a page that backs it, and only pages from
- * government sites and trusted newspapers count. Anything not about MPSC exams is dropped.
+ * government sites and trusted newspapers count. Anything not about ${AppSettings.exam} exams is dropped.
  */
 object News {
     const val NEWS = "NEWS"; const val CA = "CA"; const val WEEK = "WEEK"; const val MONTH = "MONTH"
     val TYPES = listOf("Advertisement", "Result", "Answer key", "Timetable", "Admit card", "Notice")
-    private val OFFICIAL = listOf("mpsc.gov.in", "mpsconline.gov.in")
-    private val TRUSTED = OFFICIAL + listOf("maharashtra.gov.in", "gov.in", "nic.in", "rbi.org.in", "pib.gov.in", "loksatta.com", "lokmat.com",
-        "maharashtratimes.com", "esakal.com", "thehindu.com", "indianexpress.com", "timesofindia.indiatimes.com", "hindustantimes.com", "livemint.com", "unfccc.int", "un.org")
+    private val OFFICIAL: List<String> get() = listOfNotNull(AppSettings.examSite.takeIf { it.isNotBlank() })
+    private val TRUSTED: List<String> get() = OFFICIAL + listOf("gov.in", "nic.in", "rbi.org.in", "pib.gov.in",
+        "thehindu.com", "indianexpress.com", "timesofindia.indiatimes.com", "hindustantimes.com", "livemint.com", "unfccc.int", "un.org")
     private val OTHER_EXAMS = Regex("""\b(UPSC|SSC|IBPS|RRB|NEET|JEE|CUET|GATE)\b""", RegexOption.IGNORE_CASE)
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -78,10 +78,10 @@ object News {
     private val fmt = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 
     private fun newsPrompt(known: List<String>) = """
-Today is ${LocalDate.now().format(fmt)}. Use Google Search to find announcements made by MPSC (Maharashtra Public Service Commission) in the last 7 days.
-Only these kinds count: new exam advertisements, results, answer keys, exam timetables or date changes, admit cards / hall tickets, and important notices about MPSC exams (syllabus or pattern changes, exam postponed).
-Search mpsc.gov.in first. Newspaper reports are fine only when they report an MPSC announcement.
-Leave out: other commissions and exams (UPSC, SSC, banking, police bharti not conducted by MPSC), tenders, MPSC staff matters, opinions, coaching-class ads, rumours.
+Today is ${LocalDate.now().format(fmt)}. Use Google Search to find announcements made by the ${AppSettings.exam} exam body in the last 7 days.
+Only these kinds count: new exam advertisements, results, answer keys, exam timetables or date changes, admit cards / hall tickets, and important notices about ${AppSettings.exam} exams (syllabus or pattern changes, exam postponed).
+Search ${AppSettings.examSite} first. Newspaper reports are fine only when they report an ${AppSettings.exam} announcement.
+Leave out: other commissions and exams not conducted by the ${AppSettings.exam} body, tenders, ${AppSettings.exam} staff matters, opinions, coaching-class ads, rumours.
 Write only facts found in the search results. Never guess a date, fee, number of posts or cut-off. If a detail is not in the results, leave that line out.
 ${if (known.isNotEmpty()) "Already known, do not repeat:\n" + known.joinToString("\n") { "- $it" } else ""}
 Answer in exactly this format, one block per announcement, nothing else:
@@ -92,22 +92,22 @@ TITLE: short English title
 EN: two or three short English sentences with the main facts
 MR: the same in simple Marathi
 DATE: label | value   (one line per important date, fee, posts or cut-off; e.g. Last date to apply | 12 December 2025)
-FOR: who it matters to, e.g. All MPSC students, PSI aspirants
+FOR: who it matters to, e.g. All ${AppSettings.exam} students
 If there is nothing new, answer only: NONE
 """.trim()
 
     /**
-     * Current affairs from the real feeds: the headlines go to Groq, which picks the MPSC-relevant ones. Every point is
+     * Current affairs from the real feeds: the headlines go to Groq, which picks the ${AppSettings.exam}-relevant ones. Every point is
      * linked to its feed article, so it can be checked. Returns null when no feed answers (then the search route runs).
      */
     private suspend fun digestFromFeeds(): Grounded? {
         val items = Feeds.fetch()
         if (items.isEmpty()) return null
         val answer = AiRouter.ask("""
-Here are today's headlines from official and trusted news feeds (number. title | article link | date). Pick 5 to 10 that MPSC exam students should know, following the checklist in the system instructions. Use only these headlines. Put Maharashtra picks first. Give each pick the link of its headline in SOURCE. Answer in exactly this format, one block per fact:
+Here are today's headlines from official and trusted news feeds (number. title | article link | date). Pick 5 to 10 that ${AppSettings.exam} exam students should know, following the checklist in the system instructions. Use only these headlines. Put Maharashtra picks first. Give each pick the link of its headline in SOURCE. Answer in exactly this format, one block per fact:
 ###
-TOPIC: exactly one checklist theme name in English, written in full, as in the checklist (for example: Maharashtra State Current Affairs)
-PRIORITY: VERY HIGH for themes 1, 2, 4 and 6 and for Maharashtra decisions and schemes; otherwise HIGH
+TOPIC: exactly one checklist theme name in English, written in full, as in the checklist
+PRIORITY: VERY HIGH for the most exam-relevant themes; otherwise HIGH
 EN: one clear English sentence
 MR: the same in simple Marathi
 SOURCE: the link from the headline
@@ -130,14 +130,14 @@ ${Feeds.asPrompt(items)}
     }
 
     private fun digestPrompt() = """
-Today is ${LocalDate.now().format(fmt)}. Use Google Search to pick 5 to 10 current-affairs facts from the last 2 days that MPSC students should know.
-Each fact must fit one of the 14 themes of the MPSC checklist in the system instructions. Maharashtra facts come first.
+Today is ${LocalDate.now().format(fmt)}. Use Google Search to pick 5 to 10 current-affairs facts from the last 2 days that ${AppSettings.exam} students should know.
+Each fact must fit a theme of the checklist in the system instructions. The most exam-relevant facts come first.
 Leave out: sports scores, films and celebrities, crime, party politics and statements, opinion pieces.
 Prefer government sources (gov.in, pib.gov.in, rbi.org.in, maharashtra.gov.in) and major newspapers. Write only facts found in the results.
 Answer in exactly this format, one block per fact, nothing else:
 ###
 TOPIC: the checklist theme name in English, exactly as written in the checklist
-PRIORITY: VERY HIGH for themes 1, 2, 4 and 6 and for Maharashtra decisions and schemes; otherwise HIGH
+PRIORITY: VERY HIGH for the most exam-relevant themes; otherwise HIGH
 EN: one clear English sentence
 MR: the same in simple Marathi
 """.trim()
@@ -200,7 +200,7 @@ MR: the same in simple Marathi
                 val type = TYPES.firstOrNull { it.equals(v("TYPE"), true) } ?: "Notice"
                 val exam = v("EXAM"); val title = v("TITLE").ifBlank { exam }
                 val text = "$exam $title ${enLine.value}"
-                if (exam.isBlank() || (OTHER_EXAMS.containsMatchIn(text) && !text.contains("MPSC", true))) return@mapNotNull null // not about MPSC
+                if (exam.isBlank() || (OTHER_EXAMS.containsMatchIn(text) && !text.contains(AppSettings.exam, true))) return@mapNotNull null // not about this exam
                 NewsItem(keyOf(type, exam, title), NEWS, day, type, exam, title, v("FOR"), enLine.value, v("MR"), dates, cites, used.any { official(g.sources[it].domain) })
             } else NewsItem(keyOf(enLine.value) + day, CA, day, title = v("TOPIC"), en = enLine.value, mr = v("MR"), cites = cites,
                 official = used.any { official(g.sources[it].domain) },
@@ -210,26 +210,26 @@ MR: the same in simple Marathi
 
     // ───────────── running ─────────────
 
-    /** Looks for new MPSC news (and makes today's digest if it is not made yet). Returns how many new items. */
+    /** Looks for new ${AppSettings.exam} news (and makes today's digest if it is not made yet). Returns how many new items. */
     // ── a check started from a button keeps going in the background (switching tabs does not stop it) ──
     private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     private val _busy = MutableStateFlow(false); val busy: StateFlow<Boolean> = _busy
     private val _status = MutableStateFlow<String?>(null); val status: StateFlow<String?> = _status
-    /** True while the MPSC News page is open (then no notification is needed when the check finishes). */
+    /** True while the ${AppSettings.exam} News page is open (then no notification is needed when the check finishes). */
     @Volatile var pageOpen = false
 
     fun checkNow(ctx: Context, only: String? = null) {
         if (_busy.value) return
         val app = ctx.applicationContext
         _busy.value = true
-        _status.value = when (only) { NEWS -> "Searching for MPSC announcements…"; CA -> "Making today's current affairs…"; else -> "Checking MPSC and current affairs…" }
+        _status.value = when (only) { NEWS -> "Searching for ${AppSettings.exam} announcements…"; CA -> "Making today's current affairs…"; else -> "Checking ${AppSettings.exam} and current affairs…" }
         bg.launch {
             val msg = runCatching { refresh(app, force = true, only = only) }.fold({
-                if (it > 0) "$it new item${if (it == 1) "" else "s"} ✓" else if (only == CA) "No new points found ✓" else "No new MPSC announcement right now ✓"
+                if (it > 0) "$it new item${if (it == 1) "" else "s"} ✓" else if (only == CA) "No new points found ✓" else "No new ${AppSettings.exam} announcement right now ✓"
             }, { it.message ?: "Could not check" })
             _status.value = msg; _busy.value = false
             if (!pageOpen) app.adhyayandesk.notify.Reminders.notify(app, msg, id = 8,
-                title = if (only == CA) "Current affairs" else "MPSC News")
+                title = if (only == CA) "Current affairs" else "${AppSettings.exam} News")
         }
     }
 
@@ -256,7 +256,7 @@ MR: the same in simple Marathi
             if (fresh.isNotEmpty()) {
                 save(fresh + _items.value); added += fresh.size
                 if (AppSettings.newsNotify) app.adhyayandesk.notify.Reminders.notify(ctx,
-                    fresh.joinToString("\n") { "• ${it.type}: ${it.title}" }, id = 7, title = "MPSC News · ${fresh.size} new")
+                    fresh.joinToString("\n") { "• ${it.type}: ${it.title}" }, id = 7, title = "${AppSettings.exam} News · ${fresh.size} new")
             }
         }
         if (digestAns?.isSuccess == true) {
@@ -290,10 +290,10 @@ MR: the same in simple Marathi
         val list = items.withIndex().joinToString("\n") { (i, n) -> "${i + 1}. [${n.priority}] ${n.title} | ${n.en}" }
         val g = AiRouter.ask("""
 $label. Below are the saved daily points, numbered, as: number. [PRIORITY] topic | summary.
-Keep only the points MPSC students must know, merge repeats, and use only these points.
+Keep only the points ${AppSettings.exam} students must know, merge repeats, and use only these points.
 Answer in exactly this format, one block per point, nothing else:
 ###
-TOPIC: MPSC paper and topic in Marathi, complete
+TOPIC: Paper and topic in Marathi, complete
 PRIORITY: VERY HIGH or HIGH
 PICK: the numbers of the daily points used, comma separated
 EN: one clear English sentence
@@ -323,7 +323,7 @@ $list
         if (n.dates.isNotEmpty()) append("\n\n").append(n.dates.joinToString("\n") { "• ${it.label}: ${it.value} [${it.cite}]" })
         append("\n\n📎 ${if (lang == "en") "Sources" else "स्रोत / Sources"}:\n")
         append(n.cites.withIndex().joinToString("\n") { (i, c) -> "[${i + 1}] ${c.domain.ifBlank { c.title }}" + (if (c.uri.isNotBlank()) "\n${c.uri}" else "") })
-        if (n.kind == NEWS) append("\n🔗 mpsc.gov.in")
+        if (n.kind == NEWS) append("\n🔗 ${AppSettings.examSite}")
         append("\n— ${AppSettings.academyName}")
     }
 
@@ -352,12 +352,11 @@ $list
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES).build()
         val wm = WorkManager.getInstance(ctx)
-        wm.cancelUniqueWork("mpsc-news") // the old 12-hour schedule
-        wm.enqueueUniquePeriodicWork("mpsc-news-daily", ExistingPeriodicWorkPolicy.KEEP, req)
+                wm.enqueueUniquePeriodicWork("exam-news-daily", ExistingPeriodicWorkPolicy.KEEP, req)
     }
 }
 
-/** Twice a day (when online): new MPSC news and today's current affairs. */
+/** Twice a day (when online): new ${AppSettings.exam} news and today's current affairs. */
 class NewsWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
     override suspend fun doWork(): Result = try {
         News.refresh(applicationContext); Result.success()
