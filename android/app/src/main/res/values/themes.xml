@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.AdhyayanDesk" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#0f3a58</item>
+        <item name="android:windowBackground">#f8fafc</item>
+    </style>
+</resources>

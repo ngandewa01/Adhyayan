@@ -1,0 +1,9 @@
+build/
+.gradle/
+local.properties
+*.jks
+*.keystore
+.idea/
+google-services.json
+*.p12
+*.pfx
