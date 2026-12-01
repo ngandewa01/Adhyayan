@@ -14,6 +14,14 @@ import java.time.LocalDate
 object DemoData {
     const val PIN = "1234"
 
+    /** Deletes everything entered on this phone (database, photos, settings, PIN), so the next [seedOnce] starts clean. Demo builds call it at every cold start, before anything is opened. */
+    fun wipe(ctx: Context) {
+        ctx.databaseList().filter { it.startsWith("academy.db") }.forEach { ctx.deleteDatabase(it) }
+        ctx.filesDir.listFiles()?.forEach { it.deleteRecursively() }
+        ctx.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        listOf("settings", "lock").forEach { ctx.deleteSharedPreferences(it) }
+    }
+
     /** Fills settings and the database once, so a demo phone opens on a full, believable academy. */
     suspend fun seedOnce(ctx: Context) {
         if (AppSettings.demoSeeded) return

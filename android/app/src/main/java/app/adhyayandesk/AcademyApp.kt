@@ -12,8 +12,10 @@ class AcademyApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // Sales-demo build: every cold start wipes whatever was entered and starts from the sample academy again.
+        if (BuildConfig.DEMO) runCatching { app.adhyayandesk.demo.DemoData.wipe(this) }
         AppSettings.init(this)
-        if (BuildConfig.DEMO) kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { runCatching { app.adhyayandesk.demo.DemoData.seedOnce(this@AcademyApp) } }
+        if (BuildConfig.DEMO) runCatching { kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { app.adhyayandesk.demo.DemoData.seedOnce(this@AcademyApp) } }
         runCatching { app.adhyayandesk.cloud.Cloud.start(this) } // cloud sync must never stop the app opening
         runCatching { Reminders.createChannel(this) }
         runCatching { Reminders.schedule(this) } // a reminder problem must never stop the app opening
