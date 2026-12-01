@@ -40,23 +40,23 @@ class ScreenshotTest {
         val t = LocalDate.now()
         val sd = db.students()
         fun day(d: Long) = t.plusDays(d).toEpochDay()
-        val a = sd.create(Student(name = "Aarti Patil", mobile = "9876543210", aadhaar = "123412341234", course = "MPSC", totalFee = 30000, joinedOn = day(-40), batch = "Morning", dob = t.minusYears(22).toEpochDay()),
+        val a = sd.create(Student(name = "Aarti Patil", mobile = "0000000001", aadhaar = "123412341234", course = "MPSC", totalFee = 30000, joinedOn = day(-40), batch = "Morning", dob = t.minusYears(22).toEpochDay()),
             buildPlan(30000, 3, t.minusDays(35)))
         sd.insertPayment(StudentPayment(studentId = a, amount = 10000, paidOn = day(-34), mode = "UPI"))
-        val r = sd.create(Student(name = "Rohan Deshmukh", mobile = "9822001122", course = "MPSC", totalFee = 25000, joinedOn = day(-70), batch = "Evening"),
+        val r = sd.create(Student(name = "Rohan Deshmukh", mobile = "0000000002", course = "MPSC", totalFee = 25000, joinedOn = day(-70), batch = "Evening"),
             listOf(Installment(studentId = 0, number = 1, amount = 10000, dueOn = day(-60)), Installment(studentId = 0, number = 2, amount = 8000, dueOn = day(-10)),
                 Installment(studentId = 0, number = 3, amount = 7000, dueOn = day(20))))
         sd.insertPayment(StudentPayment(studentId = r, amount = 10000, paidOn = day(-60), mode = "Cash"))
         sd.insertPayment(StudentPayment(studentId = r, amount = 3000, paidOn = day(-8), mode = "UPI", note = "Rest next week"))
-        val s3 = sd.create(Student(name = "Sneha Kulkarni", mobile = "9890011223", course = "MPSC", totalFee = 18000, joinedOn = day(-20), batch = "Weekend"), buildPlan(18000, 1, t.minusDays(20)))
-        sd.create(Student(name = "Abhijeet Tukaram Thorat", mobile = "7038263311", course = "MPSC", totalFee = 60000, joinedOn = day(-400), leftOn = day(-1), leftReason = "Completed the course"), buildPlan(60000, 1, t.minusDays(400)))
+        val s3 = sd.create(Student(name = "Sneha Kulkarni", mobile = "0000000003", course = "MPSC", totalFee = 18000, joinedOn = day(-20), batch = "Weekend"), buildPlan(18000, 1, t.minusDays(20)))
+        sd.create(Student(name = "Abhijeet Tukaram Thorat", mobile = "0000000004", course = "MPSC", totalFee = 60000, joinedOn = day(-400), leftOn = day(-1), leftReason = "Completed the course"), buildPlan(60000, 1, t.minusDays(400)))
         sd.insertPayment(StudentPayment(studentId = s3, amount = 18000, paidOn = day(0), mode = "Cash"))
-        sd.create(Student(name = "Vikas Jadhav", mobile = "9765432109", course = "MPSC", totalFee = 28000, joinedOn = day(-5), batch = "Morning"), buildPlan(28000, 4, t.plusDays(3)))
+        sd.create(Student(name = "Vikas Jadhav", mobile = "0000000005", course = "MPSC", totalFee = 28000, joinedOn = day(-5), batch = "Morning"), buildPlan(28000, 4, t.plusDays(3)))
         val ed = db.enquiries()
-        ed.insert(Enquiry(name = "Pooja Shinde", mobile = "9123456780", course = "MPSC", details = "Asked about weekend batch and fees in installments", createdOn = day(-2), followUpOn = day(0), source = "Instagram"))
-        ed.insert(Enquiry(name = "Amol Pawar", mobile = "9988776655", course = "MPSC", details = "Wants demo lecture", createdOn = day(-5), followUpOn = day(-1), status = "CONTACTED", source = "Friend / referral"))
-        ed.insert(Enquiry(name = "Kiran More", mobile = "9001122334", course = "MPSC", createdOn = day(0), followUpOn = day(2), source = "Walk-in"))
-        ed.insert(Enquiry(name = "Neha Kadam", mobile = "9001122335", course = "MPSC", createdOn = day(-6), followUpOn = day(-3), status = "JOINED", source = "Instagram"))
+        ed.insert(Enquiry(name = "Pooja Shinde", mobile = "0000000006", course = "MPSC", details = "Asked about weekend batch and fees in installments", createdOn = day(-2), followUpOn = day(0), source = "Instagram"))
+        ed.insert(Enquiry(name = "Amol Pawar", mobile = "0000000007", course = "MPSC", details = "Wants demo lecture", createdOn = day(-5), followUpOn = day(-1), status = "CONTACTED", source = "Friend / referral"))
+        ed.insert(Enquiry(name = "Kiran More", mobile = "0000000008", course = "MPSC", createdOn = day(0), followUpOn = day(2), source = "Walk-in"))
+        ed.insert(Enquiry(name = "Neha Kadam", mobile = "0000000009", course = "MPSC", createdOn = day(-6), followUpOn = day(-3), status = "JOINED", source = "Instagram"))
         val ld = db.library()
         ld.updateType(SeatType(1, "Normal", 600, 500, 100, "", "CHAIR"))
         ld.updateType(SeatType(2, "Extra leg room", 700, 500, 100, "9-16", "LEGROOM"))
@@ -74,7 +74,7 @@ class ScreenshotTest {
                 listOf(LibraryPayment(memberId = 0, kind = "DEPOSIT", amount = 500, paidOn = day(-25), mode = "Cash"),
                     LibraryPayment(memberId = 0, kind = "FEE", amount = fee, paidOn = day(-i.toLong()), mode = "UPI")))
         }
-        ld.addMember(LibraryMember(name = "Old Member", mobile = "9811111111", seatNo = 7, seatType = "Normal", monthlyFee = 800, deposit = 500, depositPaid = true,
+        ld.addMember(LibraryMember(name = "Old Member", mobile = "0000000010", seatNo = 7, seatType = "Normal", monthlyFee = 800, deposit = 500, depositPaid = true,
             depositReturnedOn = day(-30), joinedOn = day(-200), validTill = day(-30), active = false, leftOn = day(-30)), emptyList())
         val xd = db.expenses()
         xd.insert(Expense(category = "Rent", amount = 12000, spentOn = day(-3)))
@@ -110,7 +110,7 @@ class ScreenshotTest {
             val fb = android.graphics.Bitmap.createBitmap(1190, 1684, android.graphics.Bitmap.Config.ARGB_8888)
             val fc = android.graphics.Canvas(fb); fc.drawColor(android.graphics.Color.WHITE); fc.scale(2f, 2f)
             app.adhyayandesk.ui.drawAdmissionForm(ApplicationProvider.getApplicationContext(), fc, app.adhyayandesk.ui.AdmissionDoc(
-                "ADMISSION FORM", "VA-A0002", LocalDate.now().toEpochDay(), "Rohan Deshmukh", "9822001122", "", listOf("MPSC", "Evening", "Joined 12 Sep 2026"),
+                "ADMISSION FORM", "VA-A0002", LocalDate.now().toEpochDay(), "Rohan Deshmukh", "0000000002", "", listOf("MPSC", "Evening", "Joined 12 Sep 2026"),
                 null, "", "Sunil Deshmukh", "", "Flat 4, Sai Residency, Malwadi, Hadapsar, Pune 411028", "FEES · TOTAL ₹25,000",
                 listOf(Triple("Installment 1 · 12 Sep 2026", "₹10,000", "PAID"), Triple("Installment 2 · 11 Nov 2026", "₹8,000", "PAID"), Triple("Installment 3 · 10 Dec 2026", "₹7,000", "₹4,000 DUE"))))
             File(out, "18b-admission.png").outputStream().use { fb.compress(Bitmap.CompressFormat.PNG, 100, it) }

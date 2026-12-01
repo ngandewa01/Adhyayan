@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 /**
  * Sample academy for sales demos. Used only by builds made with -Pdemo=true; a normal build never calls it.
- * Every name, number and amount here is invented.
+ * Every name, number and amount here is invented. Phone numbers all start with 0000 (never a real mobile number), so a tap on Call or WhatsApp can never reach a real person.
  */
 object DemoData {
     const val PIN = "1234"
@@ -27,7 +27,7 @@ object DemoData {
         if (AppSettings.demoSeeded) return
         AppSettings.demoSeeded = true
         AppSettings.academyName = "Sunrise Academy"
-        AppSettings.academyPhone = "98765 43210"
+        AppSettings.academyPhone = "00000 00000"
         AppSettings.academyAddress = "FC Road, Pune"
         AppSettings.receiptPrefix = "SA"
         AppSettings.courses = "UPSC, MPSC, Banking"
@@ -41,23 +41,23 @@ object DemoData {
         val t = LocalDate.now()
         fun day(d: Long) = t.plusDays(d).toEpochDay()
         val sd = db.students()
-        val a = sd.create(Student(name = "Aarti Patil", mobile = "9876543210", course = "MPSC", totalFee = 30000, joinedOn = day(-40), batch = "Morning", dob = t.minusYears(22).toEpochDay()), buildPlan(30000, 3, t.minusDays(35)))
+        val a = sd.create(Student(name = "Aarti Patil", mobile = "0000000001", course = "MPSC", totalFee = 30000, joinedOn = day(-40), batch = "Morning", dob = t.minusYears(22).toEpochDay()), buildPlan(30000, 3, t.minusDays(35)))
         sd.insertPayment(StudentPayment(studentId = a, amount = 10000, paidOn = day(-34), mode = "UPI"))
-        val r = sd.create(Student(name = "Rohan Deshmukh", mobile = "9822001122", course = "UPSC", totalFee = 25000, joinedOn = day(-70), batch = "Evening"),
+        val r = sd.create(Student(name = "Rohan Deshmukh", mobile = "0000000002", course = "UPSC", totalFee = 25000, joinedOn = day(-70), batch = "Evening"),
             listOf(Installment(studentId = 0, number = 1, amount = 10000, dueOn = day(-60)), Installment(studentId = 0, number = 2, amount = 8000, dueOn = day(-10)), Installment(studentId = 0, number = 3, amount = 7000, dueOn = day(20))))
         sd.insertPayment(StudentPayment(studentId = r, amount = 10000, paidOn = day(-60), mode = "Cash"))
         sd.insertPayment(StudentPayment(studentId = r, amount = 3000, paidOn = day(-8), mode = "UPI", note = "Rest next week"))
-        val s3 = sd.create(Student(name = "Sneha Kulkarni", mobile = "9890011223", course = "Banking", totalFee = 18000, joinedOn = day(-20), batch = "Weekend"), buildPlan(18000, 1, t.minusDays(20)))
+        val s3 = sd.create(Student(name = "Sneha Kulkarni", mobile = "0000000003", course = "Banking", totalFee = 18000, joinedOn = day(-20), batch = "Weekend"), buildPlan(18000, 1, t.minusDays(20)))
         sd.insertPayment(StudentPayment(studentId = s3, amount = 18000, paidOn = day(0), mode = "Cash"))
-        sd.create(Student(name = "Vikas Jadhav", mobile = "9765432109", course = "MPSC", totalFee = 28000, joinedOn = day(-5), batch = "Morning"), buildPlan(28000, 4, t.plusDays(3)))
-        sd.create(Student(name = "Neha Gaikwad", mobile = "9765432110", course = "UPSC", totalFee = 40000, joinedOn = day(-90), batch = "Evening"), buildPlan(40000, 4, t.minusDays(90)))
-        sd.create(Student(name = "Abhijeet Thorat", mobile = "7038263311", course = "MPSC", totalFee = 30000, joinedOn = day(-400), leftOn = day(-1), leftReason = "Completed the course"), buildPlan(30000, 1, t.minusDays(400)))
+        sd.create(Student(name = "Vikas Jadhav", mobile = "0000000004", course = "MPSC", totalFee = 28000, joinedOn = day(-5), batch = "Morning"), buildPlan(28000, 4, t.plusDays(3)))
+        sd.create(Student(name = "Neha Gaikwad", mobile = "0000000005", course = "UPSC", totalFee = 40000, joinedOn = day(-90), batch = "Evening"), buildPlan(40000, 4, t.minusDays(90)))
+        sd.create(Student(name = "Abhijeet Thorat", mobile = "0000000006", course = "MPSC", totalFee = 30000, joinedOn = day(-400), leftOn = day(-1), leftReason = "Completed the course"), buildPlan(30000, 1, t.minusDays(400)))
 
         val ed = db.enquiries()
-        ed.insert(Enquiry(name = "Pooja Shinde", mobile = "9123456780", course = "UPSC", details = "Asked about weekend batch and fees in installments", createdOn = day(-2), followUpOn = day(0), source = "Instagram"))
-        ed.insert(Enquiry(name = "Amol Pawar", mobile = "9988776655", course = "MPSC", details = "Wants demo lecture", createdOn = day(-5), followUpOn = day(-1), status = "CONTACTED", source = "Friend / referral"))
-        ed.insert(Enquiry(name = "Kiran More", mobile = "9001122334", course = "Banking", createdOn = day(0), followUpOn = day(2), source = "Walk-in"))
-        ed.insert(Enquiry(name = "Neha Kadam", mobile = "9001122335", course = "MPSC", createdOn = day(-6), followUpOn = day(-3), status = "JOINED", source = "Instagram"))
+        ed.insert(Enquiry(name = "Pooja Shinde", mobile = "0000000007", course = "UPSC", details = "Asked about weekend batch and fees in installments", createdOn = day(-2), followUpOn = day(0), source = "Instagram"))
+        ed.insert(Enquiry(name = "Amol Pawar", mobile = "0000000008", course = "MPSC", details = "Wants demo lecture", createdOn = day(-5), followUpOn = day(-1), status = "CONTACTED", source = "Friend / referral"))
+        ed.insert(Enquiry(name = "Kiran More", mobile = "0000000009", course = "Banking", createdOn = day(0), followUpOn = day(2), source = "Walk-in"))
+        ed.insert(Enquiry(name = "Neha Kadam", mobile = "0000000010", course = "MPSC", createdOn = day(-6), followUpOn = day(-3), status = "JOINED", source = "Instagram"))
 
         val ld = db.library()
         ld.updateType(SeatType(1, "Normal", 600, 500, 100, "", "CHAIR"))
@@ -71,7 +71,7 @@ object DemoData {
             val type = if (seats[i] in 9..16) "Extra leg room" else "Normal"
             val locker = i % 3 == 0
             val fee = (if (type == "Extra leg room") 700L else 600L) + if (locker) 200 else 0
-            ld.addMember(LibraryMember(name = n, mobile = "98${(10000000 + i * 1234567).toString().take(8)}", seatNo = seats[i], seatType = type,
+            ld.addMember(LibraryMember(name = n, mobile = "00001${(10000 + i).toString()}", seatNo = seats[i], seatType = type,
                 monthlyFee = fee, deposit = 500, depositPaid = true, joinedOn = day(-25), validTill = till.toEpochDay(),
                 dob = if (i == 1) t.minusYears(21).toEpochDay() else null, lockerNo = if (locker) "${i + 1}" else "", lockerFee = if (locker) 200 else 0),
                 listOf(LibraryPayment(memberId = 0, kind = "DEPOSIT", amount = 500, paidOn = day(-25), mode = "Cash"),
