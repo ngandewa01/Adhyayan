@@ -68,7 +68,7 @@ class ScreenshotTest {
             val type = if (seats[i] in 9..16) "Extra leg room" else "Normal"
             val locker = i % 3 == 0
             val fee = (if (type == "Extra leg room") 700L else 600L) + if (locker) 200 else 0
-            ld.addMember(LibraryMember(name = n, mobile = "98${(10000000 + i * 1234567).toString().take(8)}", seatNo = seats[i], seatType = type,
+            ld.addMember(LibraryMember(name = n, mobile = "00001${10000 + i}", seatNo = seats[i], seatType = type,
                 monthlyFee = fee, deposit = 500, depositPaid = true, joinedOn = day(-25), validTill = till.toEpochDay(), dob = if (i == 1) t.minusYears(21).toEpochDay() else null,
                 lockerNo = if (locker) "${i + 1}" else "", lockerFee = if (locker) 200 else 0),
                 listOf(LibraryPayment(memberId = 0, kind = "DEPOSIT", amount = 500, paidOn = day(-25), mode = "Cash"),
@@ -81,7 +81,7 @@ class ScreenshotTest {
         xd.insert(Expense(category = "Electricity", amount = 2400, spentOn = day(-2)))
         xd.insert(Expense(category = "Salary", amount = 8000, spentOn = day(-1), note = "Library attendant"))
         xd.insert(Expense(category = "Rent", amount = 12000, spentOn = t.minusMonths(1).toEpochDay()))
-        AppSettings.academyPhone = "98765 43210"
+        AppSettings.academyPhone = "00000 00000"
     }
 
     @Test fun allScreens() {
@@ -101,7 +101,7 @@ class ScreenshotTest {
             val bmp = android.graphics.Bitmap.createBitmap(840, 1190, android.graphics.Bitmap.Config.ARGB_8888)
             val cv = android.graphics.Canvas(bmp); cv.drawColor(android.graphics.Color.WHITE); cv.scale(2f, 2f)
             app.adhyayandesk.ui.drawReceipt(ApplicationProvider.getApplicationContext(), cv, app.adhyayandesk.ui.ReceiptData("VA-S00042", LocalDate.now().toEpochDay(),
-                "FEE RECEIPT", "Rohan Deshmukh", listOf("Mobile" to "+91 98220 01122"),
+                "FEE RECEIPT", "Rohan Deshmukh", listOf("Mobile" to "+91 00000 00002"),
                 8800, listOf("Total fee" to "₹25,000", "Paid so far" to "₹21,000", "Balance" to "₹4,000"),
                 forText = "MPSC course fee · Evening batch", forSub = "Installment 2 of 3 · UPI · 4512 8890 1123",
                 nextAmount = 4000, nextDue = LocalDate.now().plusDays(17).toEpochDay()))
